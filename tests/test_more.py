@@ -863,6 +863,16 @@ class WindowedTests(TestCase):
                 actual = list(mi.windowed(iterable, n, step=step))
                 self.assertEqual(actual, expected)
 
+    def test_step_partial(self):
+        iterable = [1, 2, 3, 4, 5, 6, 7]
+        for n, step, expected in [
+            (3, 2, [(1, 2, 3), (3, 4, 5), (5, 6, 7)]),
+            (3, 3, [(1, 2, 3), (4, 5, 6), (7,)]),
+        ]:
+            with self.subTest(n=n, step=step):
+                actual = list(mi.windowed(iterable, n, step=step, partial=True))
+                self.assertEqual(actual, expected)
+
     def test_invalid_step(self):
         # Step must be greater than or equal to 1
         with self.assertRaises(ValueError):
