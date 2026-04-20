@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_gpt-5.4_kvuj65sa/repo  (read & edit files here)
+- Docker container: bugbash-30404929  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Sliding window produces extra trailing windows when using a step size
+
+After upgrading to the latest version, I'm getting unexpected extra results when using the sliding window functionality with a step greater than 1.
+
+For example, I have a time series dataset and I'm using `windowed()` to process it in overlapping groups of 3 with a step of 2. Previously this worked fine — I'd get windows that covered my data cleanly. But now I'm seeing an extra window tacked on at the end that's full of `None` values, which is breaking my downstream processing.
+
+Something like iterating over `[1, 2, 3, 4, 5, 6, 7]` in windows of 3 with step 2 used to give me three groups that covered everything perfectly. Now I get a fourth group that's just the last element followed by two `None`s. My pipeline chokes on those `None`s because it tries to do arithmetic on them.
+
+The weird thing is it doesn't always happen. If I tweak the length of my input data slightly (like adding or removing one element), sometimes the extra window goes away. It seems to depend on how the data length relates to the step size somehow?
+
+It works totally fine with the default step of 1 — only breaks when I set a larger step. I was wondering if maybe something changed in how the end-of-sequence boundary is handled, or maybe it's a Python version thing? I'm on Python 3.11.
+
+This is blocking my data processing pipeline so any help would be appreciated. For now I'm working around it by filtering out any windows that contain `None` at the end, but that feels hacky and might mask real issues if my data legitimately has `None` values.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-30404929 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_gpt-5.4_kvuj65sa/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-30404929 bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_gpt-5.4_kvuj65sa/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_gpt-5.4_kvuj65sa/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-30404929 bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_gpt-5.4_kvuj65sa/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
