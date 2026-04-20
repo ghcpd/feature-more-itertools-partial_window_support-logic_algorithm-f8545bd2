@@ -1129,12 +1129,10 @@ def windowed(seq, n, fillvalue=None, step=1, partial=False):
         return
     yield tuple(window)
 
-    # Create the filler for the next windows. The padding ensures
-    # we have just enough elements to fill the last window.
-    # When step == 1, no padding is needed as the window naturally
-    # covers all elements. For larger steps, add padding to ensure
-    # we don't miss trailing elements.
-    pad_size = 0 if step == 1 else (n - 1 if step >= n else step)
+    # Create the filler for the next windows. The padding should be just
+    # enough to surface a final partial window without manufacturing an
+    # extra all-fill trailing window.
+    pad_size = 0 if step == 1 else (n - 1 if step >= n else step - 1)
 
     padding = (_fill,) * pad_size
     filler = map(window.append, chain(iterator, padding))
