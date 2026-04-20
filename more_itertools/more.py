@@ -1134,7 +1134,7 @@ def windowed(seq, n, fillvalue=None, step=1, partial=False):
     # When step == 1, no padding is needed as the window naturally
     # covers all elements. For larger steps, add padding to ensure
     # we don't miss trailing elements.
-    pad_size = 0 if step == 1 else (n - 1 if step >= n else step)
+    pad_size = min(step - 1, n - 1)
 
     padding = (_fill,) * pad_size
     filler = map(window.append, chain(iterator, padding))
