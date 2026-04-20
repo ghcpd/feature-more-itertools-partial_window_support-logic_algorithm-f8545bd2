@@ -1,0 +1,777 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `25f2b7e8-8c84-47cc-b72b-6c801fed59f6`  
+> - **Started:** 4/20/2026, 7:16:13 AM  
+> - **Duration:** 3m 41s  
+> - **Exported:** 4/20/2026, 7:19:55 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_9f9b7445.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task details and checking the relevant code now.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_9f9b7445.txt.**
+
+/tmp/prompt_9f9b7445.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: more-itertools/more-itertools
+7. - Local repo: /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo  (read & edit files here)
+8. - Docker container: bugbash-e4ad5a6c  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Sliding window produces extra trailing windows when using a step size
+12. 
+13. After upgrading to the latest version, I'm getting unexpected extra results when using the sliding window functionality with a step greater than 1.
+14. 
+15. For example, I have a time series dataset and I'm using `windowed()` to process it in overlapping groups of 3 with a step of 2. Previously this worked fine — I'd get windows that covered my data cleanly. But now I'm seeing an extra window tacked on at the end that's full of `None` values, which is breaking my downstream processing.
+16. 
+17. Something like iterating over `[1, 2, 3, 4, 5, 6, 7]` in windows of 3 with step 2 used to give me three groups that covered everything perfectly. Now I get a fourth group that's just the last element followed by two `None`s. My pipeline chokes on those `None`s because it tries to do arithmetic on them.
+18. 
+19. The weird thing is it doesn't always happen. If I tweak the length of my input data slightly (like adding or removing one element), sometimes the extra window goes away. It seems to depend on how the data length relates to the step size somehow?
+20. 
+21. It works totally fine with the default step of 1 — only breaks when I set a larger step. I was wondering if maybe something changed in how the end-of-sequence boundary is handled, or maybe it's a Python version thing? I'm on Python 3.11.
+22. 
+23. This is blocking my data processing pipeline so any help would be appreciated. For now I'm working around it by filtering out any windows that contain `None` at the end, but that feels hacky and might mask real issues if my data legitimately has `None` values.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-e4ad5a6c bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-e4ad5a6c bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-e4ad5a6c bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `bash`
+
+**Check repo status**
+
+$ git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+I found the bug surface; I’m tracing the window logic now.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def windowed|windowed\\s*\\(",
+  "path": "/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo",
+  "output_mode": "content",
+  "glob": "more_itertools/**/*.py",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>13 lines</summary>
+
+```
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/recipes.py:1366:def _running_median_windowed(iterator, maxlen):
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/recipes.py:1414:        return _running_median_windowed(iterator, maxlen)
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1072:def windowed(seq, n, fillvalue=None, step=1, partial=False):
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1075:        >>> all_windows = windowed([1, 2, 3, 4, 5], 3)
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1082:        >>> list(windowed([1, 2, 3], 4))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1087:        >>> list(windowed([1, 2, 3, 4, 5, 6], 3, fillvalue='!', step=2))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1096:        >>> list(windowed(chain(padding, iterable), 3))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1102:        >>> list(windowed([1, 2, 3, 4], 3, partial=True))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1104:        >>> list(windowed([1, 2, 3], 4, partial=True))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:2267:    adjacent_to_selected = map(any, windowed(selected, 2 * distance + 1))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:2620:    it = windowed(iterable, window_size, fillvalue=_marker)
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:3488:    windows = windowed(it, window_size)
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:4216:def windowed_complete(iterable, n):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py.**
+
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py (lines 850-980)
+
+<details>
+<summary>131 lines</summary>
+
+```
+850. 
+851.     # Algorithm: modified from the above
+852.     def _partial(A, r):
+853.         # Split A into the first r items and the last r items
+854.         head, tail = A[:r], A[r:]
+855.         right_head_indexes = range(r - 1, -1, -1)
+856.         left_tail_indexes = range(len(tail))
+857. 
+858.         while True:
+859.             # Yield the permutation we have
+860.             yield tuple(head)
+861. 
+862.             # Starting from the right, find the first index of the head with
+863.             # value smaller than the maximum value of the tail - call it i.
+864.             pivot = tail[-1]
+865.             for i in right_head_indexes:
+866.                 if head[i] < pivot:
+867.                     break
+868.                 pivot = head[i]
+869.             else:
+870.                 return
+871. 
+872.             # Starting from the left, find the first value of the tail
+873.             # with a value greater than head[i] and swap.
+874.             for j in left_tail_indexes:
+875.                 if tail[j] > head[i]:
+876.                     head[i], tail[j] = tail[j], head[i]
+877.                     break
+878.             # If we didn't find one, start from the right and find the first
+879.             # index of the head with a value greater than head[i] and swap.
+880.             else:
+881.                 for j in right_head_indexes:
+882.                     if head[j] > head[i]:
+883.                         head[i], head[j] = head[j], head[i]
+884.                         break
+885. 
+886.             # Reverse head[i + 1:] and swap it with tail[:r - (i + 1)]
+887.             tail += head[: i - r : -1]  # head[i + 1:][::-1]
+888.             i += 1
+889.             head[i:], tail[:] = tail[: r - i], tail[r - i :]
+890. 
+891.     items = list(iterable)
+892. 
+893.     try:
+894.         items.sort()
+895.         sortable = True
+896.     except TypeError:
+897.         sortable = False
+898. 
+899.         indices_dict = defaultdict(list)
+900. 
+901.         for item in items:
+902.             indices_dict[items.index(item)].append(item)
+903. 
+904.         indices = [items.index(item) for item in items]
+905.         indices.sort()
+906. 
+907.         equivalent_items = {k: cycle(v) for k, v in indices_dict.items()}
+908. 
+909.         def permuted_items(permuted_indices):
+910.             return tuple(
+911.                 next(equivalent_items[index]) for index in permuted_indices
+912.             )
+913. 
+914.     size = len(items)
+915.     if r is None:
+916.         r = size
+917. 
+918.     # functools.partial(_partial, ... )
+919.     algorithm = _full if (r == size) else partial(_partial, r=r)
+920. 
+921.     if 0 < r <= size:
+922.         if sortable:
+923.             return algorithm(items)
+924.         else:
+925.             return (
+926.                 permuted_items(permuted_indices)
+927.                 for permuted_indices in algorithm(indices)
+928.             )
+929. 
+930.     return iter(() if r else ((),))
+931. 
+932. 
+933. def derangements(iterable, r=None):
+934.     """Yield successive derangements of the elements in *iterable*.
+935. 
+936.     A derangement is a permutation in which no element appears at its original
+937.     index. In other words, a derangement is a permutation that has no fixed points.
+938. 
+939.     Suppose Alice, Bob, Carol, and Dave are playing Secret Santa.
+940.     The code below outputs all of the different ways to assign gift recipients
+941.     such that nobody is assigned to himself or herself:
+942. 
+943.         >>> for d in derangements(['Alice', 'Bob', 'Carol', 'Dave']):
+944.         ...    print(', '.join(d))
+945.         Bob, Alice, Dave, Carol
+946.         Bob, Carol, Dave, Alice
+947.         Bob, Dave, Alice, Carol
+948.         Carol, Alice, Dave, Bob
+949.         Carol, Dave, Alice, Bob
+950.         Carol, Dave, Bob, Alice
+951.         Dave, Alice, Bob, Carol
+952.         Dave, Carol, Alice, Bob
+953.         Dave, Carol, Bob, Alice
+954. 
+955.     If *r* is given, only the *r*-length derangements are yielded.
+956. 
+957.         >>> sorted(derangements(range(3), 2))
+958.         [(1, 0), (1, 2), (2, 0)]
+959.         >>> sorted(derangements([0, 2, 3], 2))
+960.         [(2, 0), (2, 3), (3, 0)]
+961. 
+962.     Elements are treated as unique based on their position, not on their value.
+963. 
+964.     Consider the Secret Santa example with two *different* people who have
+965.     the *same* name. Then there are two valid gift assignments even though
+966.     it might appear that a person is assigned to themselves:
+967. 
+968.         >>> names = ['Alice', 'Bob', 'Bob']
+969.         >>> list(derangements(names))
+970.         [('Bob', 'Bob', 'Alice'), ('Bob', 'Alice', 'Bob')]
+971. 
+972.     To avoid confusion, make the inputs distinct:
+973. 
+974.         >>> deduped = [f'{name}{index}' for index, name in enumerate(names)]
+975.         >>> list(derangements(deduped))
+976.         [('Bob1', 'Bob2', 'Alice0'), ('Bob2', 'Alice0', 'Bob1')]
+977. 
+978.     The number of derangements of a set of size *n* is known as the
+979.     "subfactorial of n".  For n > 0, the subfactorial is:
+980.     ``round(math.factorial(n) / math.e)``.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py.**
+
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py (lines 1030-1145)
+
+<details>
+<summary>116 lines</summary>
+
+```
+1030.     If you remove one package, which dependencies can also be removed?
+1031. 
+1032.     If ``pkg_1`` is removed, then ``A`` is no longer necessary - it is not
+1033.     associated with ``pkg_2`` or ``pkg_3``. Similarly, ``C`` is only needed for
+1034.     ``pkg_2``, and ``D`` is only needed for ``pkg_3``::
+1035. 
+1036.         >>> unique_to_each({'A', 'B'}, {'B', 'C'}, {'B', 'D'})
+1037.         [['A'], ['C'], ['D']]
+1038. 
+1039.     If there are duplicates in one input iterable that aren't in the others
+1040.     they will be duplicated in the output. Input order is preserved::
+1041. 
+1042.         >>> unique_to_each("mississippi", "missouri")
+1043.         [['p', 'p'], ['o', 'u', 'r']]
+1044. 
+1045.     A *key* function can be provided to customize how elements are compared.
+1046.     The original elements (not their keys) will be in the output::
+1047. 
+1048.         >>> unique_to_each("abc", "ADE", key=str.lower)
+1049.         [['b', 'c'], ['D', 'E']]
+1050. 
+1051.     It is assumed that the elements of each iterable (or their keys) are
+1052.     hashable.
+1053. 
+1054.     """
+1055.     pool = [list(it) for it in iterables]
+1056. 
+1057.     if key is None:
+1058.         counts = Counter(chain.from_iterable(map(set, pool)))
+1059.         uniques = {element for element in counts if counts[element] == 1}
+1060.         return [list(filter(uniques.__contains__, it)) for it in pool]
+1061.     else:
+1062.         # Build sets of keys per iterable, then count across iterables
+1063.         keyed_sets = [set(map(key, it)) for it in pool]
+1064.         counts = Counter(chain.from_iterable(keyed_sets))
+1065.         unique_keys = {k for k in counts if counts[k] == 1}
+1066.         return [
+1067.             [item for item in it if key(item) in unique_keys]
+1068.             for it in pool
+1069.         ]
+1070. 
+1071. 
+1072. def windowed(seq, n, fillvalue=None, step=1, partial=False):
+1073.     """Return a sliding window of width *n* over the given iterable.
+1074. 
+1075.         >>> all_windows = windowed([1, 2, 3, 4, 5], 3)
+1076.         >>> list(all_windows)
+1077.         [(1, 2, 3), (2, 3, 4), (3, 4, 5)]
+1078. 
+1079.     When the window is larger than the iterable, *fillvalue* is used in place
+1080.     of missing values:
+1081. 
+1082.         >>> list(windowed([1, 2, 3], 4))
+1083.         [(1, 2, 3, None)]
+1084. 
+1085.     Each window will advance in increments of *step*:
+1086. 
+1087.         >>> list(windowed([1, 2, 3, 4, 5, 6], 3, fillvalue='!', step=2))
+1088.         [(1, 2, 3), (3, 4, 5), (5, 6, '!')]
+1089. 
+1090.     To slide into the iterable's items, use :func:`chain` to add filler items
+1091.     to the left:
+1092. 
+1093.         >>> iterable = [1, 2, 3, 4]
+1094.         >>> n = 3
+1095.         >>> padding = [None] * (n - 1)
+1096.         >>> list(windowed(chain(padding, iterable), 3))
+1097.         [(None, None, 1), (None, 1, 2), (1, 2, 3), (2, 3, 4)]
+1098. 
+1099.     Set *partial* to ``True`` to yield partial windows at the end of the
+1100.     iterable, without fill values:
+1101. 
+1102.         >>> list(windowed([1, 2, 3, 4], 3, partial=True))
+1103.         [(1, 2, 3), (2, 3, 4)]
+1104.         >>> list(windowed([1, 2, 3], 4, partial=True))
+1105.         [(1, 2, 3)]
+1106.     """
+1107.     if n <= 0:
+1108.         raise ValueError('n must be > 0')
+1109.     if step < 1:
+1110.         raise ValueError('step must be >= 1')
+1111. 
+1112.     # When partial mode is active, use a sentinel for padding so we can
+1113.     # distinguish fill elements from real data.
+1114.     _fill = _marker if partial else fillvalue
+1115. 
+1116.     iterator = iter(seq)
+1117. 
+1118.     # Generate first window
+1119.     window = deque(islice(iterator, n), maxlen=n)
+1120. 
+1121.     # Deal with the first window not being full
+1122.     if not window:
+1123.         return
+1124.     if len(window) < n:
+1125.         if partial:
+1126.             yield tuple(window)
+1127.         else:
+1128.             yield tuple(window) + ((fillvalue,) * (n - len(window)))
+1129.         return
+1130.     yield tuple(window)
+1131. 
+1132.     # Create the filler for the next windows. The padding ensures
+1133.     # we have just enough elements to fill the last window.
+1134.     # When step == 1, no padding is needed as the window naturally
+1135.     # covers all elements. For larger steps, add padding to ensure
+1136.     # we don't miss trailing elements.
+1137.     pad_size = 0 if step == 1 else (n - 1 if step >= n else step)
+1138. 
+1139.     padding = (_fill,) * pad_size
+1140.     filler = map(window.append, chain(iterator, padding))
+1141. 
+1142.     # Generate the rest of the windows
+1143.     if partial:
+1144.         for _ in islice(filler, step - 1, None, step):
+1145.             w = tuple(window)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `bash`
+
+**Run windowed step test**
+
+$ docker exec bugbash-e4ad5a6c bash -lc 'cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs'
+
+<details>
+<summary>47 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_more.py::WindowedTests::test_step SUBFAILED(n=3, step=2)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=3)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=4)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=5)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=6)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=7)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=7, step=8)
+tests/test_more.py::WindowedTests::test_step PASSED
+
+=================================== FAILURES ===================================
+____________________ WindowedTests.test_step (n=3, step=2) _____________________
+
+self = <tests.test_more.WindowedTests testMethod=test_step>
+
+    def test_step(self):
+        iterable = [1, 2, 3, 4, 5, 6, 7]
+        for n, step, expected in [
+            (3, 2, [(1, 2, 3), (3, 4, 5), (5, 6, 7)]),  # n > step
+            (3, 3, [(1, 2, 3), (4, 5, 6), (7, None, None)]),  # n == step
+            (3, 4, [(1, 2, 3), (5, 6, 7)]),  # lines up nicely
+            (3, 5, [(1, 2, 3), (6, 7, None)]),  # off by one
+            (3, 6, [(1, 2, 3), (7, None, None)]),  # off by two
+            (3, 7, [(1, 2, 3)]),  # step past the end
+            (7, 8, [(1, 2, 3, 4, 5, 6, 7)]),  # step > len(iterable)
+        ]:
+            with self.subTest(n=n, step=step):
+                actual = list(mi.windowed(iterable, n, step=step))
+>               self.assertEqual(actual, expected)
+E               AssertionError: Lists differ: [(1, 2, 3), (3, 4, 5), (5, 6, 7), (7, None, None)] != [(1, 2, 3), (3, 4, 5), (5, 6, 7)]
+E               
+E               First list contains 1 additional elements.
+E               First extra element 3:
+E               (7, None, None)
+E               
+E               - [(1, 2, 3), (3, 4, 5), (5, 6, 7), (7, None, None)]
+E               ?                                 -----------------
+E               
+E               + [(1, 2, 3), (3, 4, 5), (5, 6, 7)]
+
+tests/test_more.py:864: AssertionError
+=========================== short test summary info ============================
+SUBFAILED(n=3, step=2) tests/test_more.py::WindowedTests::test_step - Asserti...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+================ 1 failed, 1 passed, 6 subtests passed in 0.37s ================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py.**
+
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py (lines 1142-1188)
+
+<details>
+<summary>47 lines</summary>
+
+```
+1142.     # Generate the rest of the windows
+1143.     if partial:
+1144.         for _ in islice(filler, step - 1, None, step):
+1145.             w = tuple(window)
+1146.             trimmed = tuple(x for x in w if x is not _marker)
+1147.             if trimmed:
+1148.                 yield trimmed
+1149.     else:
+1150.         for _ in islice(filler, step - 1, None, step):
+1151.             yield tuple(window)
+1152. 
+1153. 
+1154. def substrings(iterable):
+1155.     """Yield all of the substrings of *iterable*.
+1156. 
+1157.         >>> [''.join(s) for s in substrings('more')]
+1158.         ['m', 'o', 'r', 'e', 'mo', 'or', 're', 'mor', 'ore', 'more']
+1159. 
+1160.     Note that non-string iterables can also be subdivided.
+1161. 
+1162.         >>> list(substrings([0, 1, 2]))
+1163.         [(0,), (1,), (2,), (0, 1), (1, 2), (0, 1, 2)]
+1164. 
+1165.     Like subslices() but returns tuples instead of lists
+1166.     and returns the shortest substrings first.
+1167. 
+1168.     """
+1169.     seq = tuple(iterable)
+1170.     item_count = len(seq)
+1171.     for n in range(1, item_count + 1):
+1172.         slices = map(slice, range(item_count), range(n, item_count + 1))
+1173.         yield from map(getitem, repeat(seq), slices)
+1174. 
+1175. 
+1176. def substrings_indexes(seq, reverse=False):
+1177.     """Yield all substrings and their positions in *seq*
+1178. 
+1179.     The items yielded will be a tuple of the form ``(substr, i, j)``, where
+1180.     ``substr == seq[i:j]``.
+1181. 
+1182.     This function only works for iterables that support slicing, such as
+1183.     ``str`` objects.
+1184. 
+1185.     >>> for item in substrings_indexes('more'):
+1186.     ...    print(item)
+1187.     ('m', 0, 1)
+1188.     ('o', 1, 2)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "partial=True|step=",
+  "path": "/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1072:def windowed(seq, n, fillvalue=None, step=1, partial=False):
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1087:        >>> list(windowed([1, 2, 3, 4, 5, 6], 3, fillvalue='!', step=2))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1102:        >>> list(windowed([1, 2, 3, 4], 3, partial=True))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:1104:        >>> list(windowed([1, 2, 3], 4, partial=True))
+/tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py:5314:    return first_true(count(odd, step=2), pred=is_prime)
+```
+
+
+---
+
+<sub>⏱️ 2m 38s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it to a one-line boundary regression in the step-padding logic and am patching it now.
+
+---
+
+<sub>⏱️ 2m 38s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py\n@@\n-    # Create the filler for the next windows. The padding ensures\n-    # we have just enough elements to fill the last window.\n-    # When step == 1, no padding is needed as the window naturally\n-    # covers all elements. For larger steps, add padding to ensure\n-    # we don't miss trailing elements.\n-    pad_size = 0 if step == 1 else (n - 1 if step >= n else step)\n+    # Create the filler for the next windows. The padding should be just\n+    # enough to surface a final partial window without manufacturing an\n+    # extra all-fill trailing window.\n+    pad_size = 0 if step == 1 else (n - 1 if step >= n else step - 1)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-more-itertools-partial_window_support-logic_algorithm-f8545bd2_goldeneye_0_4myvrv/repo/more_itertools/more.py
+```
+
+
+---
+
+<sub>⏱️ 2m 50s</sub>
+
+### ✅ `bash`
+
+**Validate windowed tests**
+
+$ docker exec bugbash-e4ad5a6c bash -lc 'cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs && python3 -m pytest tests/test_more.py::WindowedTests -q'
+
+<details>
+<summary>18 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=2)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=3)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=4)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=5)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=6)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=7)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=7, step=8)
+tests/test_more.py::WindowedTests::test_step PASSED
+
+===================== 1 passed, 7 subtests passed in 0.07s =====================
+.......                                                     [100%]
+7 passed, 13 subtests passed in 0.06s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 57s</sub>
+
+### 💬 Copilot
+
+The regression is fixed; I’m just sweeping the broader suite and capturing the final patch.
+
+---
+
+<sub>⏱️ 3m 32s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-e4ad5a6c bash -lc 'cd /repo && python3 -m pytest -q'
+
+<details>
+<summary>13 lines</summary>
+
+```
+................................................................................... [ 11%]
+......................................................... [ 19%]
+........................................................................ [ 29%]
+....................................................................................................................... [ 46%]
+..................................... [ 51%]
+.................................... [ 56%]
+.............................................................................................. [ 69%]
+.............................................................................................................. [ 84%]
+.............................................. [ 91%]
+................................... [ 96%]
+............................                                                    [100%]
+717 passed, 19896 subtests passed in 33.91s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 57s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ git --no-pager diff -- more_itertools/more.py
+
+<details>
+<summary>20 lines</summary>
+
+```diff
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 195227e..4bcb5f6 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1129,12 +1129,10 @@ def windowed(seq, n, fillvalue=None, step=1, partial=False):
+         return
+     yield tuple(window)
+ 
+-    # Create the filler for the next windows. The padding ensures
+-    # we have just enough elements to fill the last window.
+-    # When step == 1, no padding is needed as the window naturally
+-    # covers all elements. For larger steps, add padding to ensure
+-    # we don't miss trailing elements.
+-    pad_size = 0 if step == 1 else (n - 1 if step >= n else step)
++    # Create the filler for the next windows. The padding should be just
++    # enough to surface a final partial window without manufacturing an
++    # extra all-fill trailing window.
++    pad_size = 0 if step == 1 else (n - 1 if step >= n else step - 1)
+ 
+     padding = (_fill,) * pad_size
+     filler = map(window.append, chain(iterator, padding))
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 41s</sub>
+
+### 💬 Copilot
+
+**Fixed** the `windowed()` boundary regression in `more_itertools/more.py`. I corrected the step-padding logic so `step \< n` no longer over-pads the iterator, which removes the bogus trailing all-`None` window while keeping legitimate final partial windows intact.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
